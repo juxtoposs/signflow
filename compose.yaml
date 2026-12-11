@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_DB: signflow, POSTGRES_PASSWORD: devpassword}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "signflow", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  app:
+    build: .
+    environment: {DATABASE_URL: "postgres://postgres:devpassword@db:5432/signflow"}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [files:/data]
+    depends_on: {db: {condition: service_healthy}}
+volumes: {pg: , files: }

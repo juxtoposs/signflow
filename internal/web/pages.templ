@@ -1,0 +1,153 @@
+package web
+
+import (
+	"fmt"
+	"signflow/internal/db"
+)
+
+type Page struct {
+	User, CSRF, Message string
+}
+
+func docPath(id int64, suffix string) string {
+	return fmt.Sprintf("/documents/%d%s", id, suffix)
+}
+
+templ Layout(p Page) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>SignFlow</title>
+			<link rel="stylesheet" href="/static/style.css"/>
+			<script src="https://unpkg.com/htmx.org@2.0.4"></script>
+		</head>
+		<body>
+			if p.User != "" {
+				<form method="post" action="/logout">
+					<a href="/">SignFlow</a> · { p.User }
+					@csrf(p)
+					<button>Log out</button>
+				</form>
+			}
+			{ children... }
+		</body>
+	</html>
+}
+
+templ csrf(p Page) {
+	<input type="hidden" name="csrf" value={ p.CSRF }/>
+}
+
+templ alert(p Page) {
+	if p.Message != "" {
+		<p role="alert">{ p.Message }</p>
+	}
+}
+
+templ Auth(p Page, register bool) {
+	@Layout(p) {
+		if register {
+			<h1>Register</h1>
+		} else {
+			<h1>Log in</h1>
+		}
+		@alert(p)
+		<form
+			method="post"
+			if register {
+				action="/register"
+			} else {
+				action="/login"
+			}
+		>
+			@csrf(p)
+			<p><label>Email <input type="email" name="email" required/></label></p>
+			<p><label>Password <input type="password" name="password" required/></label></p>
+			<button>Continue</button>
+		</form>
+		<p><a href="/register">Create account</a> · <a href="/login">Log in</a></p>
+	}
+}
+
+templ Index(p Page, docs []db.ListDocumentsRow) {
+	@Layout(p) {
+		<h1>My documents</h1>
+		@alert(p)
+		<form method="post" action="/documents" enctype="multipart/form-data">
+			@csrf(p)
+			<label>Title <input name="title" required/></label>
+			<input type="file" name="file" accept="application/pdf" required/>
+			<button>Upload</button>
+		</form>
+		<ul>
+			for _, d := range docs {
+				<li><a href={ templ.SafeURL(docPath(d.ID, "")) }>{ d.Title }</a></li>
+			}
+		</ul>
+	}
+}
+
+templ Document(p Page, doc db.GetDocumentRow, signers []db.ListSignersRow, events []db.ListEventsRow) {
+	@Layout(p) {
+		<h1>{ doc.Title }</h1>
+		<p><a href={ templ.SafeURL(docPath(doc.ID, "/file")) }>Download PDF</a></p>
+		<p>SHA-256: <small>{ doc.Sha256 }</small></p>
+		@Panel(p, doc, signers, events)
+	}
+}
+
+// Panel is the part HTMX replaces.
+templ Panel(p Page, doc db.GetDocumentRow, signers []db.ListSignersRow, events []db.ListEventsRow) {
+	<div id="panel">
+		<h2>Signers, in order</h2>
+		@alert(p)
+		<ol>
+			for _, s := range signers {
+				<li>
+					{ s.Email }:
+					if s.SignedAt.Valid {
+						signed by { s.SignedName }
+					} else {
+						waiting
+					}
+				</li>
+			}
+		</ol>
+		<form method="post" action={ templ.SafeURL(docPath(doc.ID, "/signers")) } hx-post={ docPath(doc.ID, "/signers") } hx-target="#panel" hx-swap="outerHTML">
+			@csrf(p)
+			<label>Signer email <input type="email" name="email" required/></label>
+			<button>Add signer</button>
+		</form>
+		<form method="post" action={ templ.SafeURL(docPath(doc.ID, "/resend")) } hx-post={ docPath(doc.ID, "/resend") } hx-target="#panel" hx-swap="outerHTML">
+			@csrf(p)
+			<button>Resend link</button>
+		</form>
+		<h2>Audit trail</h2>
+		<ul>
+			for _, e := range events {
+				<li>{ e.At.Time.UTC().Format("2006-01-02 15:04 UTC") }: { e.Action }, { e.Actor }</li>
+			}
+		</ul>
+	</div>
+}
+
+templ Sign(p Page, token string, row db.GetByTokenRow) {
+	@Layout(p) {
+		<h1>{ row.Title }</h1>
+		<p>For { row.Email }</p>
+		<p><a href={ templ.SafeURL("/sign/" + token + "/file") }>Download PDF</a></p>
+		<p>SHA-256: <small>{ row.Sha256 }</small></p>
+		@alert(p)
+		if row.Signed {
+			<p>You have signed this document.</p>
+		} else {
+			<form method="post" action={ templ.SafeURL("/sign/" + token) }>
+				@csrf(p)
+				<label>Your full name <input name="name" required/></label>
+				<button>Sign</button>
+			</form>
+		}
+	}
+}
