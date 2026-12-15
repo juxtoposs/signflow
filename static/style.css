@@ -1,0 +1,26 @@
+:root{--bg:#eef0f5;--card:#fff;--text:#1a2138;--muted:#5d657c;--line:#d5d9e4;--ink:#2b3fbf;--on-ink:#fff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#12151f;--card:#1c2130;--text:#eceefa;--muted:#a3aac2;--line:#343b50;--ink:#9dabff;--on-ink:#10142a}}
+*{box-sizing:border-box}
+body{font:1rem/1.55 system-ui,sans-serif;background:var(--bg);color:var(--text);max-width:44rem;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font:400 2.2rem/1.2 Georgia,serif;margin:1.5rem 0 1rem;overflow-wrap:anywhere}
+h2{font:400 1.4rem Georgia,serif;margin:2rem 0 .75rem}
+a{color:var(--ink)}
+small{color:var(--muted);overflow-wrap:anywhere}
+form{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:1.25rem;margin:1rem 0}
+label{display:block;margin-bottom:.75rem;font-weight:600}
+input:not([type=hidden]){display:block;width:100%;margin-top:.3rem;padding:.6rem .75rem;font:inherit;font-weight:400;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:.4rem}
+input[type=file]{margin-bottom:.75rem}
+button{font:inherit;font-weight:600;cursor:pointer;padding:.55rem 1.2rem;border:2px solid var(--ink);border-radius:.4rem;background:var(--ink);color:var(--on-ink)}
+button[type=button],form[action$="/resend"] button,form[action="/logout"] button{background:none;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+form[action="/logout"]{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 1rem;margin:0}
+form[action="/logout"] button{margin-left:auto;padding:.3rem .9rem}
+form[action$="/resend"]{background:none;border:0;padding:0}
+ul,ol{padding:0;list-style-position:inside}
+li{background:var(--card);border:1px solid var(--line);border-radius:.4rem;padding:.7rem .9rem;margin-bottom:.5rem;overflow-wrap:anywhere}
+ul:last-child li{font-size:.9rem;color:var(--muted)}
+[role=alert]{border:2px solid #c2334a;border-radius:.4rem;padding:.7rem .9rem}
+#signature-pad,.signature{display:block;max-width:100%;background:#fff;border:1px dashed #8a90a5;border-radius:.4rem}
+#signature-pad{width:100%;touch-action:none;cursor:crosshair;margin-bottom:.75rem}
+.signature{width:12rem;margin-top:.5rem}
