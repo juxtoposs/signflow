@@ -1,1 +1,2 @@
 body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}input,button{font:inherit;margin:.2rem 0}[role=alert]{color:#b00020}
+#signature-pad,.signature{background:#fff;border:1px solid #888;border-radius:4px;max-width:100%}#signature-pad{display:block;width:100%;touch-action:none;cursor:crosshair}.signature{display:block;width:12rem}

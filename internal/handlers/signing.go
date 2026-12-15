@@ -50,7 +50,12 @@ func (a *App) sign(w http.ResponseWriter, r *http.Request) {
 		render(w, r, http.StatusUnprocessableEntity, web.Sign(page(r, "Type your full name."), token, row))
 		return
 	}
-	n, err := a.Q.Sign(r.Context(), db.SignParams{TokenHash: auth.HashToken(token), SignedName: name})
+	signature := r.PostFormValue("signature")
+	if !validSignature(signature) {
+		render(w, r, http.StatusUnprocessableEntity, web.Sign(page(r, "The drawing could not be read. Clear it and try again."), token, row))
+		return
+	}
+	n, err := a.Q.Sign(r.Context(), db.SignParams{TokenHash: auth.HashToken(token), SignedName: name, Signature: signature})
 	if err != nil {
 		fail(w, err)
 		return

@@ -22,6 +22,7 @@ templ Layout(p Page) {
 			<title>SignFlow</title>
 			<link rel="stylesheet" href="/static/style.css"/>
 			<script src="https://unpkg.com/htmx.org@2.0.4"></script>
+			<script src="/static/signature.js" defer></script>
 		</head>
 		<body>
 			if p.User != "" {
@@ -109,6 +110,9 @@ templ Panel(p Page, doc db.GetDocumentRow, signers []db.ListSignersRow, events [
 					{ s.Email }:
 					if s.SignedAt.Valid {
 						signed by { s.SignedName }
+						if s.Signature != "" {
+							<img class="signature" src={ s.Signature } alt={ "Drawn signature of " + s.SignedName }/>
+						}
 					} else {
 						waiting
 					}
@@ -146,7 +150,12 @@ templ Sign(p Page, token string, row db.GetByTokenRow) {
 			<form method="post" action={ templ.SafeURL("/sign/" + token) }>
 				@csrf(p)
 				<label>Your full name <input name="name" required/></label>
-				<button>Sign</button>
+				<p id="signature-label">Draw your signature (optional)</p>
+				<canvas id="signature-pad" width="600" height="200" role="img" aria-labelledby="signature-label"></canvas>
+				<input type="hidden" name="signature" id="signature"/>
+				<button type="button" id="signature-undo">Undo stroke</button>
+				<button type="button" id="signature-clear">Clear</button>
+				<p><button>Sign</button></p>
 			</form>
 		}
 	}
